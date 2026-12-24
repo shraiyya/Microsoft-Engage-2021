@@ -1,5 +1,7 @@
 # MentorHub
 
+[Open the live demo](https://shraiyya.github.io/Portfolio/demos/mentorhub/)
+
 MentorHub helps students compare mentors, plan a first session, and turn advice into an achievable next step. The 2026 demo runs without an account or API key.
 
 - [Original Microsoft Engage 2021 project and screenshots](./ORIGINAL_2021.md)
