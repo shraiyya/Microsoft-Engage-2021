@@ -1,0 +1,19 @@
+name: MentorHub demo checks
+on:
+  pull_request:
+    paths: ["modern/**", ".github/workflows/mentorhub-demo.yml"]
+  push:
+    paths: ["modern/**", ".github/workflows/mentorhub-demo.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test modern/test/unit.test.mjs
+      - run: node modern/test/evaluation.mjs
+      - run: node --check modern/app.mjs

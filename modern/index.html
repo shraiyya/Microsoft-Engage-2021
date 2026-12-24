@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MentorHub helps students match with mentors, plan sessions, and track goals.">
+  <title>MentorHub | Mentorship workspace</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header>
+  <div class="header-inner">
+    <a class="brand" href="./" aria-label="MentorHub home">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#155546"/><path d="M8 22V11l8 7 8-7v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      MentorHub
+    </a>
+    <span class="demo">Demo workspace</span>
+  </div>
+</header>
+<div class="layout">
+  <aside>
+    <nav aria-label="Workspace">
+      <button data-tab="matches" aria-current="page">Find a mentor</button>
+      <button data-tab="plan">My mentoring plan</button>
+      <button data-tab="mentor">Mentor inbox</button>
+      <button data-tab="program">Program overview</button>
+    </nav>
+    <div class="private">
+      <strong>Private on this device</strong>
+      <p>Profiles are fictional. Your goal and activity stay in this browser.</p>
+      <button id="reset" type="button">Reset demo</button>
+    </div>
+  </aside>
+  <main id="workspace" tabindex="-1">
+    <p id="notice" role="status"></p>
+    <section id="matches">
+      <div class="intro">
+        <h1>Find your mentor.</h1>
+        <p>Start with what you want to learn. Compare mentors with relevant experience and time to meet.</p>
+      </div>
+      <form id="profile">
+        <div class="goal">
+          <label for="goal">What would you like help with?</label>
+          <textarea id="goal" required minlength="8" maxlength="320" rows="2"></textarea>
+        </div>
+        <label>Career stage
+          <select id="stage">
+            <option value="student">Student</option>
+            <option value="early">Early career</option>
+            <option value="switcher">Career switcher</option>
+          </select>
+        </label>
+        <label>When can you meet?
+          <select id="window">
+            <option value="weekdays">Weekday mornings</option>
+            <option value="evenings">Weekday evenings</option>
+            <option value="weekends">Weekends</option>
+          </select>
+        </label>
+        <button class="primary" type="submit">Find matches</button>
+      </form>
+      <div class="section-title">
+        <h2>Recommended mentors</h2>
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </section>
+    <section id="plan" hidden></section>
+    <section id="mentor" hidden></section>
+    <section id="program" hidden></section>
+  </main>
+</div>
+<footer>
+  <div>MentorHub <span>Microsoft Engage 2021 · AI-assisted modernization, 2026</span></div>
+  <a href="https://github.com/shraiyya/Microsoft-Engage-2021">Project history</a>
+</footer>
+<noscript><p>Enable JavaScript to run the local MentorHub workspace.</p></noscript>
+</body>
+</html>
