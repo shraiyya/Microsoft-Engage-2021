@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from .validators import validate_profile_image
 
 domains=[('Machine Learning','Machine Learning'),
 ('Artificial Intelligence','Artificial Intelligence'),
@@ -15,7 +16,7 @@ domains=[('Machine Learning','Machine Learning'),
 
 class Mentor(models.Model):
     user=models.OneToOneField(User,on_delete=models.CASCADE)
-    profile_pic= models.ImageField(upload_to='profile_pic/MentorProfilePic/',null=True,blank=True)
+    profile_pic= models.FileField(validators=[validate_profile_image], upload_to='profile_pic/MentorProfilePic/',null=True,blank=True)
     address = models.CharField(max_length=40)
     mobile = models.CharField(max_length=20,null=True)
     domain= models.CharField(max_length=50,choices=domains,default='Data Science')
@@ -33,7 +34,7 @@ class Mentor(models.Model):
 
 class Mentee(models.Model):
     user=models.OneToOneField(User,on_delete=models.CASCADE)
-    profile_pic= models.ImageField(upload_to='profile_pic/MenteeProfilePic/',null=True,blank=True)
+    profile_pic= models.FileField(validators=[validate_profile_image], upload_to='profile_pic/MenteeProfilePic/',null=True,blank=True)
     address = models.CharField(max_length=40)
     mobile = models.CharField(max_length=20,null=False)
     interests = models.CharField(max_length=100,null=False)

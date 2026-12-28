@@ -51,3 +51,7 @@ Serve the contents of `modern/` over HTTP, or copy the six app files to any appr
 ## Credits
 
 Shreya Pawaskar created the original MentorHub for Microsoft Engage in 2021. The 2026 demo is an AI-assisted modernization. The historical Django app, commits, screenshots, and original [MIT license and notice](LICENSE) are retained.
+
+## Security maintenance update
+
+See [SECURITY.md](SECURITY.md) for the dependency migration, local checks, changed authentication behavior, and deployment requirements. Historical credentials require provider-side revocation.

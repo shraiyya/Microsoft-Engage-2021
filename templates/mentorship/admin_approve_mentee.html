@@ -44,8 +44,8 @@
         <td>{{p.interests}}</td>
         <td>{{p.mobile}}</td>
         <td>{{p.address}}</td>
-        <td><a class="btn btn-primary btn-xs" href="{% url 'approve-mentee' p.id  %}"><span class="glyphicon glyphicon-ok"></span></a></td>
-        <td><a class="btn btn-danger btn-xs" href="{% url 'reject-mentee' p.id  %}"><span class="glyphicon glyphicon-trash"></span></a></td>
+        <td><form method="post" action="{% url 'approve-mentee' p.id  %}" style="display:inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" ><span class="glyphicon glyphicon-ok"></span></button></form></td>
+        <td><form method="post" action="{% url 'reject-mentee' p.id  %}" style="display:inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-xs" ><span class="glyphicon glyphicon-trash"></span></button></form></td>
       </tr>
       {% endfor %}
     </table>
