@@ -8,29 +8,26 @@ from django.contrib.auth.decorators import login_required,user_passes_test
 from datetime import datetime,timedelta,date
 from django.conf import settings
 from django.db.models import Q
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404
 
 # Create your views here.
-@csrf_exempt 
 def home_view(request):
     if request.user.is_authenticated:
         return HttpResponseRedirect('afterlogin')
     return render(request,'mentorship/index.html')
-
-@csrf_exempt 
 
 def adminclick_view(request):
     if request.user.is_authenticated:
         return HttpResponseRedirect('afterlogin')
     return render(request,'mentorship/adminclick.html')
 
-@csrf_exempt 
 def mentorclick_view(request):
     if request.user.is_authenticated:
         return HttpResponseRedirect('afterlogin')
     return render(request,'mentorship/mentorclick.html')
 
-@csrf_exempt 
 #for showing signup/login button for mentee
 def menteeclick_view(request):
     if request.user.is_authenticated:
@@ -39,23 +36,10 @@ def menteeclick_view(request):
 
 
 
-@csrf_exempt 
 def admin_signup_view(request):
-    form=forms.AdminSigupForm()
-    if request.method=='POST':
-        form=forms.AdminSigupForm(request.POST)
-        if form.is_valid():
-            user=form.save()
-            user.set_password(user.password)
-            user.save()
-            my_admin_group = Group.objects.get_or_create(name='ADMIN')
-            my_admin_group[0].user_set.add(user)
-            return HttpResponseRedirect('adminlogin')
-    return render(request,'mentorship/adminsignup.html',{'form':form})
+    return HttpResponseForbidden('Public administrator signup is disabled. Use createsuperuser and explicitly assign the ADMIN group.')
 
 
-
-@csrf_exempt 
 def mentor_signup_view(request):
     userForm=forms.MentorUserForm()
     mentorForm=forms.MentorForm()
@@ -75,7 +59,6 @@ def mentor_signup_view(request):
         return HttpResponseRedirect('mentorlogin')
     return render(request,'mentorship/mentorsignup.html',context=mydict)
 
-@csrf_exempt 
 def mentee_signup_view(request):
     userForm=forms.MenteeUserForm()
     menteeForm=forms.MenteeForm()
@@ -101,7 +84,6 @@ def mentee_signup_view(request):
 
 
 
-@csrf_exempt 
 def is_admin(user):
     return user.groups.filter(name='ADMIN').exists()
 def is_mentor(user):
@@ -111,7 +93,6 @@ def is_mentee(user):
 
 
 
-@csrf_exempt 
 def afterlogin_view(request):
     if is_admin(request.user):
         return redirect('admin-dashboard')
@@ -169,7 +150,6 @@ def admin_mentor_view(request):
     return render(request,'mentorship/admin_mentor.html')
 
 
-@csrf_exempt 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_view_mentor_view(request):
@@ -180,6 +160,7 @@ def admin_view_mentor_view(request):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def delete_mentor_from_mentorship_view(request,pk):
     mentor=models.Mentor.objects.get(id=pk)
     user=models.User.objects.get(id=mentor.user_id)
@@ -252,15 +233,16 @@ def admin_approve_mentor_view(request):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def approve_mentor_view(request,pk):
     mentor=models.Mentor.objects.get(id=pk)
     mentor.status=True
     mentor.save()
     return redirect(reverse('admin-approve-mentor'))
 
-@csrf_exempt 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def reject_mentor_view(request,pk):
     mentor=models.Mentor.objects.get(id=pk)
     user=models.User.objects.get(id=mentor.user_id)
@@ -295,6 +277,7 @@ def admin_view_mentee_view(request):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def delete_mentee_from_mentorship_view(request,pk):
     mentee=models.Mentee.objects.get(id=pk)
     user=models.User.objects.get(id=mentee.user_id)
@@ -369,6 +352,7 @@ def admin_approve_mentee_view(request):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def approve_mentee_view(request,pk):
     mentee=models.Mentee.objects.get(id=pk)
     mentee.status=True
@@ -379,6 +363,7 @@ def approve_mentee_view(request,pk):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def reject_mentee_view(request,pk):
     mentee=models.Mentee.objects.get(id=pk)
     user=models.User.objects.get(id=mentee.user_id)
@@ -399,6 +384,7 @@ def admin_exit_mentee_view(request):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def exit_mentee_view(request,pk):
     mentee=models.Mentee.objects.get(id=pk)
     days=(date.today()-mentee.admitDate) #2 days, 0:00:00
@@ -431,24 +417,18 @@ def exit_mentee_view(request,pk):
     return render(request,'mentorship/mentee_generate_bill.html',context=menteeDict)
 
 
-import io
-from xhtml2pdf import pisa
 from django.template.loader import get_template
-from django.template import Context
 from django.http import HttpResponse
 
 
 def render_to_pdf(template_src, context_dict):
-    template = get_template(template_src)
-    html  = template.render(context_dict)
-    result = io.BytesIO()
-    pdf = pisa.pisaDocument(io.BytesIO(html.encode("ISO-8859-1")), result)
-    if not pdf.err:
-        return HttpResponse(result.getvalue(), content_type='application/pdf')
-    return
+    # Browser print-to-PDF avoids processing user-supplied images in a PDF engine.
+    html = get_template(template_src).render(context_dict)
+    return HttpResponse(html, content_type='text/html')
 
 
-
+@login_required(login_url='adminlogin')
+@user_passes_test(is_admin)
 def download_pdf_view(request,pk):
     exitDetails=models.MenteeExitDetails.objects.all().filter(menteeId=pk).order_by('-id')[:1]
     dict={
@@ -478,7 +458,6 @@ def admin_view_appointment_view(request):
     return render(request,'mentorship/admin_view_appointment.html',{'appointments':appointments})
 
 
-@csrf_exempt 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_add_appointment_view(request):
@@ -498,7 +477,6 @@ def admin_add_appointment_view(request):
     return render(request,'mentorship/admin_add_appointment.html',context=mydict)
 
 
-@csrf_exempt 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_approve_appointment_view(request):
@@ -507,9 +485,9 @@ def admin_approve_appointment_view(request):
     return render(request,'mentorship/admin_approve_appointment.html',{'appointments':appointments})
 
 
-@csrf_exempt 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def approve_appointment_view(request,pk):
     appointment=models.Appointment.objects.get(id=pk)
     appointment.status=True
@@ -520,6 +498,7 @@ def approve_appointment_view(request,pk):
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
+@require_POST
 def reject_appointment_view(request,pk):
     appointment=models.Appointment.objects.get(id=pk)
     appointment.delete()
@@ -581,7 +560,6 @@ def search_view(request):
     return render(request,'mentorship/mentor_view_mentee.html',{'mentees':mentees,'mentor':mentor})
 
 
-@csrf_exempt 
 @login_required(login_url='mentorlogin')
 @user_passes_test(is_mentor)
 def mentor_view_exit_mentee_view(request):
@@ -590,7 +568,6 @@ def mentor_view_exit_mentee_view(request):
     return render(request,'mentorship/mentor_view_exit_mentee.html',{'exitdmentees':exitdmentees,'mentor':mentor})
 
 
-@csrf_exempt 
 @login_required(login_url='mentorlogin')
 @user_passes_test(is_mentor)
 def mentor_appointment_view(request):
@@ -598,7 +575,6 @@ def mentor_appointment_view(request):
     return render(request,'mentorship/mentor_appointment.html',{'mentor':mentor})
 
 
-@csrf_exempt 
 @login_required(login_url='mentorlogin')
 @user_passes_test(is_mentor)
 def mentor_view_appointment_view(request):
@@ -629,8 +605,9 @@ def mentor_delete_appointment_view(request):
 
 @login_required(login_url='mentorlogin')
 @user_passes_test(is_mentor)
+@require_POST
 def delete_appointment_view(request,pk):
-    appointment=models.Appointment.objects.get(id=pk)
+    appointment=get_object_or_404(models.Appointment, id=pk, mentorId=request.user.id)
     appointment.delete()
     mentor=models.Mentor.objects.get(user_id=request.user.id) #for profile picture of mentor in sidebar
     appointments=models.Appointment.objects.all().filter(status=True,mentorId=request.user.id)
@@ -694,6 +671,8 @@ def mentee_book_appointment_view(request):
 
 
 
+@login_required(login_url='menteelogin')
+@user_passes_test(is_mentee)
 def mentee_view_mentor_view(request):
     mentors=models.Mentor.objects.all().filter(status=True)
     mentee=models.Mentee.objects.get(user_id=request.user.id) #for profile picture of mentee in sidebar
@@ -701,6 +680,8 @@ def mentee_view_mentor_view(request):
 
 
 
+@login_required(login_url='menteelogin')
+@user_passes_test(is_mentee)
 def search_mentor_view(request):
     mentee=models.Mentee.objects.get(user_id=request.user.id) #for profile picture of mentee in sidebar
     

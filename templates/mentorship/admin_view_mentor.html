@@ -49,7 +49,7 @@
         <td>{{d.address}}</td>
         <td>{{d.domain}}</td>
         <td><a class="btn btn-primary btn-xs" href="{% url 'update-mentor' d.id  %}"><span class="glyphicon glyphicon-edit"></span></a></td>
-        <td><a class="btn btn-danger btn-xs" href="{% url 'delete-mentor-from-mentorship' d.id  %}"><span class="glyphicon glyphicon-trash"></span></a></td>
+        <td><form method="post" action="{% url 'delete-mentor-from-mentorship' d.id  %}" style="display:inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-xs" ><span class="glyphicon glyphicon-trash"></span></button></form></td>
       </tr>
       {% endfor %}
     </table>

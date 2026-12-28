@@ -39,7 +39,7 @@
         <td>{{p.get_name}}</td>
         <td>{{p.interests}}</td>
         <td>{{p.mobile}}</td>
-        <td><a class="btn btn-primary btn-xs" href="{% url 'exit-mentee' p.id  %}"><span class="glyphicon glyphicon-log-out"></span></a></td>
+        <td><form method="post" action="{% url 'exit-mentee' p.id  %}" style="display:inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" ><span class="glyphicon glyphicon-log-out"></span></button></form></td>
       </tr>
       {% endfor %}
     </table>
